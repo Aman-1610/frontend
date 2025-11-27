@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: ./frontend
+    container_name: fraud_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+    networks:
+      - fraud-network
+
+  backend:
+    build: ./backend
+    container_name: fraud_backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+      - ml_service
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/shieldai?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=password
+      - ML_SERVICE_URL=http://ml_service:8000/predict
+    networks:
+      - fraud-network
+
+  ml_service:
+    build: ./ml_service
+    container_name: fraud_ml_service
+    ports:
+      - "8000:8000"
+    networks:
+      - fraud-network
+
+  db:
+    image: mysql:8.0
+    container_name: fraud_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=shieldai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - fraud-network
+
+volumes:
+  mysql_data:
+
+networks:
+  fraud-network:
+    driver: bridge

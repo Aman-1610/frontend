@@ -1,0 +1,3 @@
+com\shieldai\backend\controller\AuthController.class
+com\shieldai\backend\security\AuthTokenFilter.class
+com\shieldai\backend\controller\TransactionController.class
